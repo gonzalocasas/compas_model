@@ -57,8 +57,8 @@ def test_brep_render_geometry_converts_viewer_radians_to_public_degrees_once():
     assert brep.angular_deflection == pytest.approx(30.0)
 
 
+@pytest.mark.brep
 def test_brep_render_geometry_uses_native_viewmesh_and_boundaries():
-    pytest.importorskip("compas_occ")
 
     render = render_geometry_from_brep(Box().to_brep())
 

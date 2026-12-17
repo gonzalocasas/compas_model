@@ -43,7 +43,7 @@ becomes its own contact.
 ![A BRep contact interface with a hole.](../assets/images/examples/brep_hole.png)
 
 The contact between two native BReps keeps the hole in their interface. This
-example requires COMPAS OCC.
+example requires a BRep backend.
 
 <!-- fmt:off -->
 ??? example "Source: `examples/contact_detection/brep_hole.py`"

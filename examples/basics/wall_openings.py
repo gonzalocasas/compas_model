@@ -4,7 +4,7 @@ The wall and the openings are separate elements. Each opening subtracts
 itself from the wall through a `BrepDifferenceModifier`, so the wall keeps its
 original definition and only its final geometry has the openings.
 
-Requires a BRep backend such as COMPAS OCC. Run with ``--no-viewer`` to execute
+Requires a BRep backend, such as COMPAS BRep. Run with ``--no-viewer`` to execute
 the assertions without opening a window.
 """
 

@@ -71,9 +71,9 @@ def test_mesh_mesh_contacts(vector, size):
     assert TOL.is_close(contacts[0].size, size)
 
 
+@pytest.mark.brep
 @pytest.mark.parametrize(("vector", "size"), CONTACT_CASES)
 def test_brep_brep_contacts(vector, size):
-    pytest.importorskip("compas_occ")
     box1 = Box(1, 1, 1)
     box2 = Box(1, 1, 1)
     box2.translate(vector)
@@ -84,11 +84,8 @@ def test_brep_brep_contacts(vector, size):
     assert TOL.is_close(contacts[0].size, size)
 
 
-@pytest.mark.parametrize("representation", ["mesh", "brep"])
+@pytest.mark.parametrize("representation", ["mesh", pytest.param("brep", marks=pytest.mark.brep)])
 def test_contacts_exclude_edge_only_contact(representation):
-    if representation == "brep":
-        pytest.importorskip("compas_occ")
-
     box1 = Box(1, 1, 1)
     box2 = Box(1, 1, 1)
     box2.translate([1, 1, 0])
@@ -160,8 +157,8 @@ def test_contact_requires_a_planar_region_and_does_not_serialize_derived_mesh():
     assert contact.__data__ == {"name": contact.name, "region": contact.region}
 
 
+@pytest.mark.brep
 def test_contact_brep_preserves_holes_and_net_area():
-    pytest.importorskip("compas_occ")
     exterior = Polygon([[0, 0, 0], [4, 0, 0], [4, 4, 0], [0, 4, 0]])
     hole = Polygon([[1, 1, 0], [1, 3, 0], [3, 3, 0], [3, 1, 0]])
     contact = Contact(region=PlanarRegion(exterior, holes=[hole], frame=Frame.worldXY()))
@@ -170,23 +167,19 @@ def test_contact_brep_preserves_holes_and_net_area():
     assert TOL.is_close(contact.brep.area, contact.size)
 
 
-def test_contact_brep_reports_missing_optional_backend(monkeypatch):
-    from compas_model.interactions import contact as contact_module
+def test_contact_brep_reports_missing_backend(monkeypatch):
+    import compas.plugins
+    from compas.plugins import PluginNotInstalledError
 
-    region = PlanarRegion(Polygon([[0, 0, 0], [1, 0, 0], [1, 1, 0]]))
-    contact = Contact(region)
+    contact = Contact(PlanarRegion(Polygon([[0, 0, 0], [1, 0, 0], [1, 1, 0]])))
+    monkeypatch.setattr(compas.plugins.plugin_manager, "select", lambda extension_point: None)
 
-    def fail_import(name):
-        raise ImportError(name)
-
-    monkeypatch.setattr(contact_module, "import_module", fail_import)
-
-    with pytest.raises(ImportError, match="optional COMPAS OCC backend"):
+    with pytest.raises(PluginNotInstalledError):
         contact.brep
 
 
+@pytest.mark.brep
 def test_brep_contacts_preserve_holes_and_net_area():
-    pytest.importorskip("compas_occ")
     exterior = Polygon([[0, 0, 0], [4, 0, 0], [4, 4, 0], [0, 4, 0]])
     hole = Polygon([[1, 1, 0], [1, 3, 0], [3, 3, 0], [3, 1, 0]])
     source = Contact(region=PlanarRegion(exterior, holes=[hole], frame=Frame.worldXY())).brep

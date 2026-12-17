@@ -34,10 +34,10 @@ are separated. A `True` result means only that their bounds overlap, so the
 underlying geometries can still be disjoint. This distinction is intentional:
 the fast query is suitable for pruning, not for proving geometric intersection.
 
-Precise mesh collision is implemented by Coal. Precise BRep collision is
-implemented for COMPAS OCC BReps using their native Open CASCADE shapes. Other
-BRep backends fail explicitly rather than being tessellated or silently routed
-through the mesh pipeline.
+Precise mesh collision is implemented by Coal. Precise BRep collision uses the
+operations of the core COMPAS `Brep`, so it works with any BRep backend that
+provides them. BReps are never tessellated or silently routed through the mesh
+pipeline.
 
 The exported `is_polyhedron_polyhedron_collision` function remains an
 unimplemented legacy placeholder. Polyhedron collision semantics are outside
@@ -85,17 +85,15 @@ most once and reuses it across candidate pairs and subsequent calls.
 
 ## Precise BRep collision
 
-`is_brep_brep_collision` operates directly on the native shapes stored by
-`compas_occ.brep.OCCBrep`; it does not tessellate them. Input topology is
-passed directly to Open CASCADE, which reports failures from the native query.
+`is_brep_brep_collision` operates on the BReps themselves; it does not
+tessellate them.
 
-When touching is included, `BRepExtrema_DistShapeShape` computes the minimum
+When touching is included, `Brep.distance_to_brep` computes the minimum
 distance between the two shapes. A distance less than or equal to `tolerance`
 is a collision. Intersecting boundaries and solid containment both produce
 zero distance, so this path detects containment as well as contact. The
-effective comparison tolerance is never smaller than Open CASCADE's
-`Precision::Confusion()` resolution; this absorbs kernel-level floating-point
-residuals at analytically tangent curved surfaces.
+effective comparison tolerance is never smaller than `TOL.absolute`; this
+absorbs floating-point residuals at analytically tangent curved surfaces.
 
 When touching is excluded, both BReps must be solids. The implementation
 computes their Boolean common and requires a positive-volume solid result.
@@ -105,15 +103,10 @@ touching: a non-negative distance cannot express penetration depth for
 arbitrary BReps, so this combination raises `NotImplementedError` rather than
 guessing.
 
-Kernel query failures are reported as `RuntimeError`. Other backend and input
-errors propagate from COMPAS OCC and Open CASCADE. COMPAS OCC is not available
-from PyPI, so precise BRep queries require a Conda environment:
-
-```bash
-conda create -n model -c conda-forge python=3.12 compas_occ
-conda activate model
-python -m pip install compas_model
-```
+A failed Boolean common is reported as `RuntimeError`. Other errors propagate
+from the BRep backend, and without a backend the query raises
+`PluginNotInstalledError`. See [Installation](../installation.md#brep-backends)
+for the available backends.
 
 ## Bounding boxes and tolerances
 

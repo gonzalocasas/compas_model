@@ -6,6 +6,7 @@ from compas.geometry import Box
 from compas.geometry import Brep
 from compas.geometry import Frame
 from compas.geometry import brep_json_context
+from compas.geometry.brep.interchange import writer_backend
 from compas_model.elements import BrepElement
 from compas_model.elements import MeshElement
 from compas_model.modifiers import BrepDifferenceModifier
@@ -29,8 +30,8 @@ def test_brep_difference_modifier_rejects_mesh_target_before_evaluating_source()
         modifier.apply(source, target.final_geometry)
 
 
+@pytest.mark.brep
 def test_brep_difference_modifier_rejects_mesh_source():
-    pytest.importorskip("compas_occ")
     model = Model()
     source = model.add_element(MeshElement(Box().to_polygonal_surface().to_mesh()))
     target = model.add_element(BrepElement(Box().to_brep()))
@@ -49,8 +50,8 @@ def test_brep_difference_modifier_rejects_mesh_source():
     ],
     ids=["overlap", "separate", "identical", "touching"],
 )
+@pytest.mark.brep
 def test_brep_difference_modifier_boundary_cases(tool, expected_volume):
-    pytest.importorskip("compas_occ")
     model = Model()
     source = model.add_element(BrepElement(tool.to_brep()))
     target = model.add_element(BrepElement(Box(2, 2, 2).to_brep()))
@@ -59,8 +60,8 @@ def test_brep_difference_modifier_boundary_cases(tool, expected_volume):
     assert target.final_geometry.volume == pytest.approx(expected_volume, abs=1e-6)
 
 
+@pytest.mark.brep
 def test_empty_brep_difference_result_is_a_valid_terminal_geometry():
-    pytest.importorskip("compas_occ")
 
     class UnexpectedModifier(Modifier):
         def apply(self, source, target_geometry):
@@ -80,8 +81,8 @@ def test_empty_brep_difference_result_is_a_valid_terminal_geometry():
     assert target.compute_contacts(cutter) == []
 
 
+@pytest.mark.brep
 def test_empty_brep_difference_source_is_a_noop():
-    pytest.importorskip("compas_occ")
     empty = Brep.from_boolean_difference(Box(1).to_brep(), Box(2).to_brep())
     model = Model()
     source = model.add_element(BrepElement(empty))
@@ -92,18 +93,19 @@ def test_empty_brep_difference_source_is_a_noop():
     assert result.volume == pytest.approx(target.final_geometry.volume)
 
 
+@pytest.mark.brep
 def test_brep_difference_modifier_roundtrips_with_model():
-    pytest.importorskip("compas_occ")
     model = Model(unit="MM")
     source = model.add_element(BrepElement(Box(1, 1, 1, frame=Frame([0.75, 0, 0])).to_brep()))
     target = model.add_element(BrepElement(Box(2, 2, 2).to_brep()))
     record = model.add_modifier(source, target, BrepDifferenceModifier())
 
-    # COMPAS 3 writes BReps only with declared units, and compas_occ only in millimetres.
+    # COMPAS 3 writes BReps only with declared units, and the OCC backends only in millimetres.
     with brep_json_context(units="mm"):
         data = json_dumps(model)
-    # Reading a BRep requires the backend that rebuilds it.
-    with brep_json_context(backend="occ"):
+    # Reading a BRep requires naming the backend that rebuilds it: the one that wrote it.
+    (backend,) = {key for key in writer_backend(target.base_geometry.native_brep) if key}
+    with brep_json_context(backend=backend):
         restored = json_loads(data)
     restored_target = restored.element_by_guid(str(target.guid))
     restored_record = next(restored.modifier_records())
@@ -113,8 +115,8 @@ def test_brep_difference_modifier_roundtrips_with_model():
     assert restored_target.final_geometry.volume == pytest.approx(7.25, abs=1e-6)
 
 
+@pytest.mark.brep
 def test_brep_difference_modifier_propagates_backend_failure(monkeypatch):
-    pytest.importorskip("compas_occ")
     model = Model()
     source = model.add_element(BrepElement(Box().to_brep()))
     target = model.add_element(BrepElement(Box().to_brep()))

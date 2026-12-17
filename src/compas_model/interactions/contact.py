@@ -1,5 +1,3 @@
-from importlib import import_module
-
 from compas.data import Data
 from compas.datastructures import Mesh
 from compas.geometry import Brep
@@ -82,16 +80,12 @@ class Contact(Data):
 
         Raises
         ------
-        ImportError
-            If the optional COMPAS OCC backend is unavailable.
+        PluginNotInstalledError
+            If no BRep backend is installed.
 
         """
         if self._brep is None:
-            try:
-                backend = import_module("compas_model.algorithms._occ")
-            except ImportError as error:
-                raise ImportError("Contact BRep conversion requires the optional COMPAS OCC backend.") from error
-            self._brep = backend.brep_from_planar_region_occ(self.polygon, self.holes)
+            self._brep = Brep.from_polygon(self.polygon, self.holes)
         return self._brep
 
     @property

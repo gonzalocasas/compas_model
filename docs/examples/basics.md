@@ -54,7 +54,7 @@ wall.
 python examples/basics/wall_openings.py
 ```
 
-This example requires COMPAS OCC.
+This example requires a BRep backend.
 
 <!-- fmt:off -->
 ??? example "Source: `examples/basics/wall_openings.py`"

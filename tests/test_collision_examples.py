@@ -12,12 +12,13 @@ EXAMPLES = Path(__file__).parents[1] / "examples" / "collision_detection"
     ("script", "backend"),
     [
         ("mesh_overlap.py", "coal"),
-        ("brep_boundary_cases.py", "compas_occ"),
+        pytest.param("brep_boundary_cases.py", None, marks=pytest.mark.brep),
         ("model_broad_vs_precise.py", "coal"),
     ],
 )
 def test_collision_example_runs_headless(script, backend):
-    pytest.importorskip(backend)
+    if backend:
+        pytest.importorskip(backend)
     result = subprocess.run(
         [sys.executable, str(EXAMPLES / script), "--no-viewer"],
         capture_output=True,

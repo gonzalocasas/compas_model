@@ -12,7 +12,7 @@ EXAMPLES = Path(__file__).parents[1] / "examples" / "sectioning"
     ("script", "backend"),
     [
         ("mesh_sections_and_clips.py", None),
-        ("brep_sections_and_clips.py", "compas_occ"),
+        pytest.param("brep_sections_and_clips.py", None, marks=pytest.mark.brep),
     ],
 )
 def test_section_example_runs_headless(script, backend):

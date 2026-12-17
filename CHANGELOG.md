@@ -49,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* Changed BRep collisions and `Contact.brep` to use only the core COMPAS `Brep`, through `Brep.distance_to_brep` and `Brep.from_polygon`, so that any BRep backend works, including COMPAS BRep and COMPAS OCCT from PyPI. Without a backend they raise `PluginNotInstalledError` instead of `ImportError`.
+* Changed the BRep CI jobs to install COMPAS BRep from PyPI instead of a Conda environment with COMPAS OCC.
+* Fixed BRep sections for backends that return straight section edges as `Line`.
 * Fixed `Model.collisions`, `Model.compute_bvh` and `Model.compute_contacts` for models with groups. `Group.is_empty` is now `True`, so spatial queries skip groups instead of failing on their missing geometry.
 * Port Model and Element scene registration to stable scene objects. Viewer
   creates transient element render helpers, and ModelViewer uses Viewer
@@ -107,6 +110,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+* Removed `environment.yml` and the direct imports of pythonocc and COMPAS OCC.
 * Removed the direct dependency on SciPy. `pca_box` uses `numpy.linalg.svd`.
 * Removed the domain-specific `BeamElement`, `ColumnElement`, and `PlateElement` classes and their feature placeholders; domain semantics now belong in downstream packages.
 * Removed the obsolete custom KD-tree, model nearest-neighbour endpoints, and unimplemented BVH nearest-neighbour stubs; contact detection uses the model BVH.

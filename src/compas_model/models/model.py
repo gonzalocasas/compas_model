@@ -1327,8 +1327,8 @@ class Model(Datastructure):
         Notes
         -----
         The model BVH first removes pairs whose element AABBs do not overlap.
-        Remaining pairs are dispatched to either precise mesh-surface or native
-        Open CASCADE BRep collision. Mesh and BRep geometry are never mixed.
+        Remaining pairs are dispatched to either precise mesh-surface or BRep
+        collision. Mesh and BRep geometry are never mixed.
 
         """
         if precision not in {"fast", "precise"}:

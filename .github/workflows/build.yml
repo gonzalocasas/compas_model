@@ -76,43 +76,36 @@ jobs:
       - name: Test precise mesh collision
         run: uv run pytest tests/test_algorithms_collision.py tests/test_model.py
 
-  occ:
+  brep:
     if: "!contains(github.event.pull_request.labels.*.name, 'docs-only')"
     runs-on: ubuntu-latest
     steps:
-      - uses: compas-dev/compas-actions/ci@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: compas-dev/compas-actions/setup-python@v2
         with:
           python-version: "3.12"
-          management-tool: conda
-          conda-environment: compas-model-occ
-          environment-file: environment.yml
-          invoke-tasks: ""
-      - name: Synchronize locked Python dependencies
-        shell: bash -el {0}
-        run: VIRTUAL_ENV="$CONDA_PREFIX" uv sync --active --inexact --frozen --group dev --extra viz
-      - name: Install COMPAS OCC
-        shell: bash -el {0}
-        run: >-
-          uv pip install --python "$CONDA_PREFIX/bin/python" --no-deps
-          "compas_occ @ git+https://github.com/compas-dev/compas_occ.git@v1.6.0"
-      - name: Verify COMPAS OCC runtime
-        shell: bash -el {0}
-        run: VIRTUAL_ENV="$CONDA_PREFIX" uv run --active --no-sync python -c "from OCC.Core.BRep import BRep_Tool; import compas_occ"
+          dependency-groups: dev
+          extras: viz
+      - name: Install a BRep backend
+        run: uv pip install "compas_brep[occ]"
       - name: Type check all source and examples
-        shell: bash -el {0}
-        run: VIRTUAL_ENV="$CONDA_PREFIX" uv run --active --no-sync pyright --project .github/pyright-occ.json
-      - name: Test native BRep integration
-        shell: bash -el {0}
-        run: >-
-          VIRTUAL_ENV="$CONDA_PREFIX" uv run --active --no-sync pytest
-          tests/test_algorithms_collision.py
-          tests/test_algorithms_contacts.py
-          tests/test_basic_examples.py
-          tests/test_element.py
-          tests/test_geometry_brep_section.py
-          tests/test_geometry_section.py
-          tests/test_model.py
-          tests/test_modifiers.py
+        run: uv run --no-sync pyright --project .github/pyright-brep.json
+      - name: Test BRep integration
+        run: |
+          uv run --no-sync pytest \
+            tests/test_algorithms_collision.py \
+            tests/test_algorithms_contacts.py \
+            tests/test_basic_examples.py \
+            tests/test_collision_examples.py \
+            tests/test_contact_examples.py \
+            tests/test_element.py \
+            tests/test_geometry_brep_section.py \
+            tests/test_geometry_section.py \
+            tests/test_model.py \
+            tests/test_modifiers.py \
+            tests/test_section_examples.py
 
   viewer:
     if: "!contains(github.event.pull_request.labels.*.name, 'docs-only')"

@@ -691,7 +691,7 @@ class Element(Data):
             For fast checks, ``False`` guarantees separation and ``True``
             identifies a conservative collision candidate. Precise mesh checks
             classify intersection of the triangulated surfaces; precise BRep
-            checks classify native Open CASCADE shapes.
+            checks classify the BReps through their backend.
 
         Raises
         ------

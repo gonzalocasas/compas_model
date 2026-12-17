@@ -22,8 +22,10 @@ Related projects are, for example:
 - Support Python 3.12 and newer. The tested version matrix is defined in the GitHub Actions workflows.
 - Use the committed uv lock for the ordinary Python development environment:
   `uv sync --frozen --group dev --group docs`.
-- Use `environment.yml` only for the optional COMPAS OCC integration. It
-  provisions the native runtime while uv still manages the Python project.
+- Work only through the core COMPAS `Brep` and its operations. Do not import a
+  BRep backend, such as COMPAS OCC or pythonocc, which would tie the package to
+  one backend. For the BRep integration, add a backend from PyPI, such as
+  `uv pip install "compas_brep[occ]"`.
 
 ## Commands
 

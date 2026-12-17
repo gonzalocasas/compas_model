@@ -1,4 +1,28 @@
+from functools import cache
+
 import pytest
+
+from compas.geometry import Box
+from compas.geometry import Brep
+from compas.plugins import PluginNotInstalledError
+
+
+@cache
+def has_brep_backend() -> bool:
+    try:
+        Brep.from_box(Box(1))
+    except PluginNotInstalledError:
+        return False
+    return True
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line("markers", "brep: requires a BRep backend, such as COMPAS BRep, COMPAS OCCT or COMPAS OCC")
+
+
+def pytest_runtest_setup(item: pytest.Item) -> None:
+    if item.get_closest_marker("brep") and not has_brep_backend():
+        pytest.skip("Requires a BRep backend.")
 
 
 @pytest.fixture

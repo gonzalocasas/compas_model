@@ -4,6 +4,7 @@ from typing import cast
 
 from compas.geometry import Brep
 from compas.geometry import Frame
+from compas.geometry import Line
 from compas.geometry import Plane
 from compas.geometry import Point
 from compas.geometry import Polyline
@@ -24,12 +25,12 @@ def section_brep(
     minimum_area: float = 0.0,
     curve_samples: int = 64,
 ) -> SectionElementResult:
-    """Section a native COMPAS OCC BRep with an oriented plane.
+    """Section a BRep with an oriented plane.
 
     Parameters
     ----------
     brep
-        The native OCC BRep to section. The input is not modified.
+        The BRep to section. The input is not modified.
     frame
         The cutting-plane frame. Its Z axis points toward the front side.
     source_guid
@@ -54,7 +55,7 @@ def section_brep(
 
     Notes
     -----
-    Plane intersection and solid trimming are native Open CASCADE operations.
+    Plane intersection and solid trimming are operations of the BRep backend.
     The returned ``PlanarRegion`` boundaries are polygonal approximations of
     the exact section curves controlled by ``curve_samples``.
 
@@ -92,7 +93,7 @@ def clip_brep(
     cap: bool = True,
     curve_samples: int = 64,
 ) -> ClipElementResult:
-    """Clip a native OCC BRep and retain everything behind the plane.
+    """Clip a BRep and retain everything behind the plane.
 
     Native OCC splitting always caps intersected BReps. Therefore ``cap=False``
     is unsupported when the BRep spans both half-spaces.
@@ -148,12 +149,12 @@ def intersection_brep_plane(
     minimum_area: float = 0.0,
     curve_samples: int = 64,
 ) -> tuple[list[PlanarRegion], list[Polyline]]:
-    """Intersect a native OCC BRep with a plane.
+    """Intersect a BRep with a plane.
 
     Parameters
     ----------
     brep
-        The native OCC BRep.
+        The BRep.
     frame
         The oriented cutting-plane frame.
     tolerance
@@ -202,7 +203,11 @@ def _validate_options(tolerance: float, minimum_area: float, curve_samples: int)
 def _section_polylines(section: Any, curve_samples: int) -> list[Polyline]:
     if section is None:
         return []
-    return [edge.curve.to_polyline(n=curve_samples) for edge in section.edges]
+    polylines = []
+    for edge in section.edges:
+        curve = edge.curve
+        polylines.append(Polyline([curve.start, curve.end]) if isinstance(curve, Line) else curve.to_polyline(n=curve_samples))
+    return polylines
 
 
 def _classify_brep(
@@ -232,7 +237,7 @@ def _brep_distances(brep: Any, frame: Frame) -> list[float]:
         )
         points.extend(Point(*coordinates) for coordinates in tessellation.vertices)
     except Exception as error:
-        raise RuntimeError("Open CASCADE failed to tessellate the BRep for half-space classification.") from error
+        raise RuntimeError("The BRep backend failed to tessellate the BRep for half-space classification.") from error
     return [(point - frame.point).dot(frame.zaxis) for point in points]
 
 
@@ -240,5 +245,5 @@ def _trimmed(brep: Any, plane: Plane) -> Brep:
     try:
         result = brep.trimmed(plane)
     except Exception as error:
-        raise RuntimeError("Open CASCADE failed to trim the BRep with the section plane.") from error
+        raise RuntimeError("The BRep backend failed to trim the BRep with the section plane.") from error
     return result
