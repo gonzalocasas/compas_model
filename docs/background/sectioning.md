@@ -111,9 +111,9 @@ copied into a clip result.
 
 ## BRep methodology
 
-`intersection_brep_plane` requires a native COMPAS OCC BRep. Open CASCADE's
-`BRepAlgoAPI_Section` computes the section edges against an infinite planar
-face. Those edges remain exact in the backend result, but `PlanarRegion`
+`intersection_brep_plane` requires a BRep backend. `Brep.slice` computes the
+section edges against the infinite plane; the OCC backends use
+`BRepAlgoAPI_Section`. Those edges remain exact in the backend result, but `PlanarRegion`
 boundaries are polygonal by design. Each native edge is therefore sampled with
 `curve_samples` points and passed through the same plane-local welding, ring
 nesting, and open-chain reconstruction used by mesh section curves. Increasing

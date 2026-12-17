@@ -135,8 +135,8 @@ def test_section_element_result_rejects_invalid_classification_and_representatio
         SectionElementResult("a", "front", cast(SectionRepresentation, "invalid"))
 
 
+@pytest.mark.brep
 def test_clip_element_result_rejects_geometry_representation_mismatch():
-    pytest.importorskip("compas_occ")
 
     with pytest.raises(TypeError, match="match"):
         ClipElementResult(SectionElementResult("a", "behind", "mesh"), Box().to_brep())

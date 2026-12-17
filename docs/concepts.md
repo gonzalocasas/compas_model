@@ -31,7 +31,7 @@ that differ only in how their geometry is represented:
 | Element | Geometry | Use it for |
 | --- | --- | --- |
 | `MeshElement` | a COMPAS `Mesh` | polygonal geometry, such as blocks or scanned parts |
-| `BrepElement` | a COMPAS `Brep` | exact solids, booleans, and sections; requires a BRep backend such as COMPAS OCC |
+| `BrepElement` | a COMPAS `Brep` | exact solids, booleans, and sections; requires a [BRep backend](installation.md#brep-backends) |
 | `PrimitiveElement` | a COMPAS shape, such as a `Box` or `Cylinder` | parametric parts; evaluated to a mesh |
 | `Group` | none | organizing other elements in the hierarchy |
 
@@ -151,7 +151,7 @@ print(slab.material)  # Concrete(name="Concrete")
 
 `Model.collisions` finds colliding pairs of elements. Its `"fast"` precision
 compares bounding boxes, and its `"precise"` precision compares the actual
-geometry, which needs Coal for meshes or COMPAS OCC for BReps.
+geometry, which needs Coal for meshes or a BRep backend for BReps.
 `Model.compute_contacts` finds the planar regions where elements touch and
 stores them in the interaction graph.
 
@@ -179,7 +179,7 @@ print(len(list(restored.elements())))  # 3
 ```
 
 Models with BRep elements need to declare the units of the BReps when writing
-them, and the backend that rebuilds them when reading. COMPAS OCC writes
+them, and the backend that rebuilds them when reading. The OCC backends write
 millimetres:
 
 ```python

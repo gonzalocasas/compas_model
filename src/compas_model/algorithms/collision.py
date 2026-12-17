@@ -3,6 +3,7 @@ from compas.geometry import Box
 from compas.geometry import Brep
 from compas.geometry import Point
 from compas.geometry import Polyhedron
+from compas.tolerance import TOL
 from compas_model.geometry import aabb_from_points
 from compas_model.geometry import is_intersection_aabb_aabb
 from compas_model.geometry import is_intersection_box_box
@@ -100,29 +101,37 @@ def is_brep_brep_collision(
 
     Raises
     ------
-    ImportError
-        If the optional COMPAS OCC backend is unavailable.
+    PluginNotInstalledError
+        If no BRep backend is installed.
     ValueError
         If ``tolerance`` is negative.
     NotImplementedError
         If touching is excluded for non-solids or with a positive tolerance.
     RuntimeError
-        If Open CASCADE fails to complete the required query.
+        If the BRep backend fails to compute the common volume.
 
     Notes
     -----
-    Default collision uses Open CASCADE's native shape-distance query. It
-    reports zero distance for boundary intersection and for one solid contained
-    in another. The comparison never uses less than Open CASCADE's own
-    ``Precision::Confusion()`` resolution. Excluding touching uses the volume
-    of the Boolean intersection.
+    Default collision compares the minimum distance between the BReps,
+    [`Brep.distance_to_brep`][compas.geometry.Brep.distance_to_brep], with the
+    tolerance, but never with less than `TOL.absolute`. The distance is zero
+    for boundary intersection and for one solid contained in another.
+    Excluding touching uses the volume of the Boolean intersection.
 
     """
     if tolerance < 0:
         raise ValueError("The tolerance should be greater than or equal to zero.")
-    from ._occ import is_brep_brep_collision_occ
-
-    return is_brep_brep_collision_occ(A, B, tolerance=tolerance, include_touching=include_touching)
+    if include_touching:
+        return A.distance_to_brep(B) <= max(tolerance, TOL.absolute)
+    if tolerance > 0:
+        raise NotImplementedError("Precise BRep collision cannot combine positive tolerance with excluded touching.")
+    if not A.is_solid or not B.is_solid:
+        raise NotImplementedError("Precise BRep collision excluding touching requires two solids.")
+    try:
+        common = Brep.from_boolean_intersection(A, B)
+        return common.is_solid and common.volume > 0.0
+    except Exception as error:
+        raise RuntimeError("The BRep backend failed to compute the common volume of the BReps.") from error
 
 
 def is_mesh_mesh_collision_fast(

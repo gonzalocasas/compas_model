@@ -1,8 +1,6 @@
 from math import pi
 import pytest
 
-pytest.importorskip("compas_occ")
-
 from compas.geometry import Box
 from compas.geometry import Brep
 from compas.geometry import Frame
@@ -13,13 +11,11 @@ from compas_model.geometry import clip_brep
 from compas_model.geometry import intersection_brep_plane
 from compas_model.geometry import section_brep
 
+pytestmark = pytest.mark.brep
+
 
 def brep_face(polygon):
-    from compas_occ.brep import OCCBrep
-    from compas_occ.brep import OCCBrepFace
-
-    face = OCCBrepFace.from_polygon(polygon)
-    return OCCBrep.from_native(face.occ_shape)
+    return Brep.from_polygon(polygon)
 
 
 def test_section_and_clip_brep_have_distinct_outputs():

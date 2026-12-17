@@ -48,5 +48,5 @@ Every example accepts two options:
   window. The images on these pages are made this way.
 
 Opening the scenes requires the viewer extra, `compas_model[viz]`. Precise mesh
-collisions require Coal, and BRep examples require COMPAS OCC, as described in
+collisions require Coal, and BRep examples require a BRep backend, as described in
 the [installation guide](../installation.md).

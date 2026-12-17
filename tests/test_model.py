@@ -804,8 +804,8 @@ def test_model_collision_rejects_invalid_options_when_empty():
         list(model.collisions(tolerance=-1))
 
 
+@pytest.mark.brep
 def test_element_collision_rejects_mixed_representations():
-    pytest.importorskip("compas_occ")
 
     mesh_element = MeshElement(Box(1, 1, 1).to_polygonal_surface().to_mesh())
     brep_element = BrepElement(Box(1, 1, 1).to_brep())
@@ -825,8 +825,8 @@ def test_model_precise_mesh_collisions():
     assert set(model.collisions(precision="precise")) == {(elements[0], elements[1])}
 
 
+@pytest.mark.brep
 def test_model_precise_brep_collisions():
-    pytest.importorskip("compas_occ")
     model = Model()
     elements = [BrepElement(Box(1, 1, 1, frame=Frame([offset, 0, 0])).to_brep()) for offset in [0, 0.25, 3]]
     model.add_elements(elements)

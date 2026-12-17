@@ -13,7 +13,7 @@ EXAMPLES = Path(__file__).parents[1] / "examples" / "contact_detection"
     [
         ("model_boundary_cases.py", None),
         ("disconnected_regions.py", None),
-        ("brep_hole.py", "compas_occ"),
+        pytest.param("brep_hole.py", None, marks=pytest.mark.brep),
         ("cross_vault.py", None),
         ("cross_vault_model_viewer.py", "compas_viewer"),
     ],

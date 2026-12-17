@@ -47,13 +47,13 @@ and pass it through `Model.replace_modifier` so invalidation remains targeted.
 `BrepDifferenceModifier` subtracts the source element's fully evaluated model
 geometry from the target geometry at its position in the ordered modifier
 stack. Both geometries must be BReps. The implementation calls the
-backend-neutral `Brep.from_boolean_difference` constructor and neither imports
-COMPAS OCC nor converts Mesh geometry.
+backend-neutral `Brep.from_boolean_difference` constructor and does not convert
+Mesh geometry.
 
 The active COMPAS BRep backend determines Boolean robustness, tolerance, and
 the representation of an empty result. Any BRep returned by the backend,
 including an empty BRep, is preserved. Backend exceptions propagate unchanged,
-and a non-BRep result is rejected. With COMPAS OCC, touching or disjoint tools
+and a non-BRep result is rejected. With the OCC backends, touching or disjoint tools
 normally leave the target volume unchanged, while a containing or identical
 tool produces an empty BRep. Other kernels may differ at tolerance-sensitive
 boundaries.

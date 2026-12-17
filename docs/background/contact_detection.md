@@ -40,9 +40,10 @@ than triangulating those quads into independently planar faces.
 
 ## Current BRep methodology
 
-`brep_brep_contacts` first calls the active BRep backend's `overlap` method. For
-COMPAS OCC this meshes both shapes and uses
-`BRepExtrema_ShapeProximity` to obtain candidate faces. Candidate face sets are
+`brep_brep_contacts` first calls the active BRep backend's `overlap` method to
+obtain candidate faces. COMPAS OCC meshes both shapes and uses
+`BRepExtrema_ShapeProximity`; COMPAS BRep compares the exact distances between
+faces. Candidate face sets are
 then cross-compared, filtered by opposite polygon normals, converted to
 `PlanarRegion` geometry with their face holes, and intersected with Shapely.
 

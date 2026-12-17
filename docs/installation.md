@@ -39,32 +39,37 @@ conda install -c conda-forge coal
 See the [Coal package on PyPI](https://pypi.org/project/coal/) for the currently
 published source distribution and platform wheels.
 
-## Precise BRep collision
+## BRep backends
 
-Precise BRep collision operates on native Open CASCADE topology through the
-optional COMPAS OCC backend. COMPAS OCC is not distributed through PyPI and
-therefore is intentionally not declared as a Python package extra. Install it
-from conda-forge, then install COMPAS Model with pip in the same environment:
+BRep elements, precise BRep collision, BRep contacts, sectioning, and clipping
+use the core COMPAS `Brep`, which needs a backend to plug into it. COMPAS Model
+works with any backend that implements the operations it uses, and does not
+depend on one. Install one of them in the same environment:
 
 ```bash
-conda create -n model -c conda-forge python=3.12 compas_occ
-conda activate model
-python -m pip install compas_model
+pip install compas_model "compas_brep[occ]"
 ```
 
-See the [official COMPAS OCC installation
-instructions](https://compas.dev/compas_occ/installation/) for supported Conda
-setups.
+```bash
+pip install compas_model compas_occt
+```
+
+```bash
+conda install -c conda-forge compas_occ
+```
+
+COMPAS BRep and COMPAS OCCT are installed from PyPI, and COMPAS OCC from
+conda-forge. The backend has to implement `Brep.from_polygon` and
+`Brep.distance_to_brep` of COMPAS 3.1. Install only one OCC backend per
+environment.
 
 ## Complete optional setup
 
-To use precise Mesh collision, precise BRep operations, and the viewer in one
+To use precise mesh collision, BRep operations, and the viewer in one
 environment:
 
 ```bash
-conda create -n model -c conda-forge python=3.12 coal compas_occ
-conda activate model
-python -m pip install "compas_model[viz]"
+pip install "compas_model[collision,viz]" "compas_brep[occ]"
 ```
 
 ## Development
@@ -93,7 +98,7 @@ of the core environment.
 Thin Invoke aliases remain available, for example `uv run invoke test` and
 `uv run invoke docs`. The direct commands above are authoritative.
 
-The locked core environment intentionally excludes Coal, COMPAS OCC, and
+The locked core environment intentionally excludes Coal, BRep backends, and
 COMPAS Viewer. Add one PyPI-installable capability explicitly when working on
 it:
 
@@ -104,27 +109,17 @@ uv run pyright --project .github/pyright-viewer.json
 uv run mkdocs build --strict
 ```
 
-For the native BRep integration, create the minimal Conda runtime and let uv
-synchronize the Python project into that active environment:
+For the BRep integration, add a backend to the environment:
 
 ```bash
-conda env create -f environment.yml
-conda activate compas-model-occ
-VIRTUAL_ENV="$CONDA_PREFIX" uv sync --active --inexact --frozen --group dev --extra viz
-uv pip install --python "$CONDA_PREFIX/bin/python" --no-deps "compas_occ @ git+https://github.com/compas-dev/compas_occ.git@v1.6.0"
-VIRTUAL_ENV="$CONDA_PREFIX" uv run --active --no-sync pyright --project .github/pyright-occ.json
+uv sync --frozen --group dev --extra viz
+uv pip install "compas_brep[occ]"
+uv run --no-sync pytest
+uv run --no-sync pyright --project .github/pyright-brep.json
 ```
 
-Conda provides only the native `pythonocc-core` dependency. uv adds the locked
-Python dependencies of COMPAS Model and the COMPAS OCC 1.6.0 release to the
-same environment, as the CI does. To test against a local COMPAS OCC checkout,
-install `../compas_occ` instead of the release.
-
 The standard CI matrix uses only the locked core environment. Separate jobs
-verify PyPI-installed Coal and the locked COMPAS Viewer. The native BRep job
-uses the Conda environment above.
+verify PyPI-installed Coal, the locked COMPAS Viewer, and a BRep backend.
 
-Native BRep collision, contact conversion, sectioning, and clipping import
-COMPAS OCC only when those capabilities are requested. Therefore, COMPAS OCC
-is not required for the main model API. OCC-specific operations may provide the
-required conda-forge installation command when the backend is unavailable.
+BRep collision, contact conversion, sectioning, and clipping need a backend
+only when they are used. Without one, they raise `PluginNotInstalledError`.

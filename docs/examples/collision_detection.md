@@ -52,4 +52,4 @@ only penetration.
     ```
 <!-- fmt:on -->
 
-Precise mesh checks require Coal, and the BRep checks require COMPAS OCC.
+Precise mesh checks require Coal, and the BRep checks require a BRep backend.

@@ -12,7 +12,7 @@ EXAMPLES = Path(__file__).parents[1] / "examples" / "basics"
     ("script", "backend"),
     [
         ("building.py", None),
-        ("wall_openings.py", "compas_occ"),
+        pytest.param("wall_openings.py", None, marks=pytest.mark.brep),
     ],
 )
 def test_basic_example_runs_headless(script, backend):

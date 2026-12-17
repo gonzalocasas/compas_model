@@ -28,7 +28,7 @@ and that holes are preserved.
 ![BRep sections and clips.](../assets/images/examples/brep_sections_and_clips.png)
 
 The BRep example shows polygonal sections, while the clips keep the exact
-native geometry. It requires COMPAS OCC.
+native geometry. It requires a BRep backend.
 
 <!-- fmt:off -->
 ??? example "Source: `examples/sectioning/brep_sections_and_clips.py`"
